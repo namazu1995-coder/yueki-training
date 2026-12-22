@@ -534,9 +534,10 @@
           hint:"輸液切替のタイミング・重炭酸投与の適応",
           answer:[
             "血糖が<mark>250mg/dL未満まで低下した時点でブドウ糖含有液に切り替え</mark>、インスリン持続投与自体はアシドーシス・ケトーシスが改善するまで継続する",
+            "DKAが解消し食事が摂れるようになったら皮下インスリンへ移行する。<mark>持効型(基礎)インスリンを皮下注した後、持続静注を1〜2時間重ねてから中止する</mark>(静注インスリンは数分で効果が切れるため、重ねないとDKAが再燃する)",
             "重炭酸投与は<mark>原則不要</mark>で、pH<7.0程度の重度アシドーシスなど限定的な状況でのみ考慮される(エビデンスは強くない)"
           ],
-          mistakes:["血糖が下がった時点でインスリンごと中止してしまう","軽〜中等度のアシドーシスに安易に重炭酸を投与する"]
+          mistakes:["血糖が下がった時点でインスリンごと中止してしまう","皮下インスリンへの切り替え時に、重なりの時間を取らず持続静注を先に止めてしまう","軽〜中等度のアシドーシスに安易に重炭酸を投与する"]
         }
       ],
       summary:{
@@ -673,6 +674,7 @@
         ],
         refs:[
           {authors:"日本版敗血症診療ガイドライン2024特別委員会(日本集中治療医学会・日本救急医学会)", title:"日本版敗血症診療ガイドライン2024(J-SSCG2024)", source:"日本集中治療医学会雑誌 31:S1165-S1313", year:"2024", url:"https://www.jstage.jst.go.jp/article/jsicm/31/Supplement/31_2400001/_pdf"},
+          {authors:"Prescott HC, Antonelli M, Alhazzani W, et al.", title:"Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026", source:"Critical Care Medicine", year:"2026", url:"https://doi.org/10.1097/CCM.0000000000007075"},
           {authors:"Evans L, Rhodes A, Alhazzani W, et al.", title:"Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021", source:"Critical Care Medicine 49(11):e1063-e1143", year:"2021", url:"https://doi.org/10.1097/CCM.0000000000005337"}
         ]
       }
@@ -1131,7 +1133,7 @@
     var numStr = (c.num<10?"0":"")+c.num;
     return '<button class="case-card" data-action="open-case" data-id="'+c.id+'">'+
       '<span class="case-num">'+numStr+'</span>'+
-      '<span class="case-body"><span class="tag">'+c.tag+'</span><span class="hint">'+c.hint+'</span></span>'+
+      '<span class="case-body"><span class="hint">'+c.hint+'</span></span>'+
       '<span class="status-chip '+status+'">'+statusLabel(status)+'</span>'+
     '</button>';
   }
@@ -1143,7 +1145,8 @@
 
   function renderCase(c){
     var html = "";
-    html += '<div class="case-hero"><div class="tag">症例 '+(c.num<10?"0":"")+c.num+'・'+c.tag+'</div><h1>'+c.hint+'</h1></div>';
+    /* 分類タグは答えのヒントになるため、解答を開くまで表示しない */
+    html += '<div class="case-hero"><div class="tag">症例 '+(c.num<10?"0":"")+c.num+(revealCache[c.id] ? '・'+c.tag : '')+'</div><h1>'+c.hint+'</h1></div>';
     html += '<div class="vignette">'+c.vignette+'<div class="vitals-line"><b>データ　</b>'+c.data+'</div></div>';
 
     var revealed = !!revealCache[c.id];
