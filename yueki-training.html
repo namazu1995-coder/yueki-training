@@ -233,6 +233,9 @@
   .reveal-btn:active{ transform:scale(.99); }
 
   .answer-wrap{ margin-top:28px; }
+  #prompts{ scroll-margin-top:88px; }
+  #prompts:focus{ outline:none; }
+  .own-empty{ font-size:13px; color:var(--ink-faint); }
   .answer-wrap .divider{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
   .answer-wrap .divider .line{ flex:1; height:1px; background:var(--line); }
   .answer-wrap .divider span{ font-size:12px; font-weight:700; color:var(--ink-faint); letter-spacing:.08em;}
@@ -276,18 +279,29 @@
 
   .assess-block{ margin-top:26px; }
   .assess-block .q{ font-size:14px; font-weight:700; margin-bottom:12px; text-align:center; }
-  .assess-row{ display:flex; gap:8px; }
-  .assess-btn{
-    flex:1; appearance:none; cursor:pointer; border-radius:12px; padding:13px 6px;
-    font-family:inherit; font-size:12.5px; font-weight:700; line-height:1.4;
-    border:1.5px solid var(--line); background:var(--surface); color:var(--ink-soft);
-  }
-  .assess-btn.good{ border-color:var(--good); }
-  .assess-btn.partial{ border-color:var(--warn); }
-  .assess-btn.poor{ border-color:var(--bad); }
-  .assess-btn.good.active{ background:var(--good); color:var(--on-good); }
-  .assess-btn.partial.active{ background:var(--warn); color:var(--on-warn); }
-  .assess-btn.poor.active{ background:var(--bad); color:var(--on-bad); }
+  .assess-block .q-sub{ font-size:12.5px; color:var(--ink-soft); text-align:center; margin:-6px 0 12px; line-height:1.6; }
+  .key-list{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:4px 16px; box-shadow:var(--shadow); }
+  .key-item{ display:flex; align-items:flex-start; gap:12px; padding:13px 0; min-height:44px; border-bottom:1px dashed var(--line); cursor:pointer; font-size:14.5px; line-height:1.6; color:var(--ink); }
+  .key-item:last-child{ border-bottom:none; }
+  .key-item input{ flex:none; width:22px; height:22px; margin:1px 0 0; accent-color:var(--good); cursor:pointer; }
+  .key-item .missed-tag{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:var(--warn-tint); color:var(--warn); font-size:11px; font-weight:700; white-space:nowrap; }
+  .key-result{ margin:14px 0 10px; text-align:center; font-size:14px; font-weight:700; color:var(--ink-soft); }
+  .key-result.good{ color:var(--good); } .key-result.partial{ color:var(--warn); } .key-result.poor{ color:var(--bad); }
+  .record-btn{ width:100%; appearance:none; border:none; cursor:pointer; background:var(--primary); color:var(--on-primary); font-family:inherit; font-weight:700; font-size:15px; padding:15px; border-radius:14px; }
+  .record-btn.again{ background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--line); }
+  .next-review{ margin-top:14px; padding:12px 16px; border-radius:12px; background:var(--primary-tint); color:var(--ink); font-size:13.5px; font-weight:600; line-height:1.6; text-align:center; }
+  .prev-answer{ margin-top:16px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:0 16px; font-size:13.5px; color:var(--ink-soft); }
+  .prev-answer summary{ cursor:pointer; padding:13px 0; font-weight:700; }
+  .prev-answer dl{ margin:0; padding-bottom:10px; }
+  .prev-answer dt{ font-weight:700; color:var(--ink); }
+  .prev-answer dd{ margin:2px 0 10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .blank-nudge{ margin-top:22px; padding:16px 18px; border-radius:14px; background:var(--accent-tint); border:1.5px solid var(--accent); }
+  .blank-nudge p{ font-size:14px; line-height:1.7; color:var(--ink); margin:0 0 12px; }
+  .blank-nudge .row{ display:flex; flex-direction:column; gap:8px; }
+  [hidden]{ display:none !important; }
+  .status-col{ flex:none; align-self:flex-start; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  .due-note{ font-size:11px; font-weight:700; color:var(--ink-faint); white-space:nowrap; }
+  .due-note.now{ color:var(--warn); }
   .save-warning{
     margin-top:12px; padding:10px 14px; border-radius:10px;
     background:var(--bad-tint); color:var(--bad); font-size:12.5px; font-weight:600; line-height:1.5;
@@ -403,7 +417,7 @@
   .fluid-note-item p b{ display:inline; font-size:inherit; margin:0; color:var(--ink); }
 
   a{color:var(--primary);}
-  button:focus-visible, textarea:focus-visible, .case-card:focus-visible{
+  button:focus-visible, textarea:focus-visible, .key-item input:focus-visible, summary:focus-visible, .case-card:focus-visible{
     outline:2px solid var(--primary); outline-offset:2px;
   }
 
@@ -412,7 +426,6 @@
     .principles-cta:hover{ background:var(--primary-tint); filter:brightness(0.97); }
     .review-pill-btn:hover{ filter:brightness(0.95); }
     .reveal-btn:hover{ filter:brightness(1.08); }
-    .assess-btn:hover{ border-color:var(--primary); }
     .nav-btn.primary:hover{ filter:brightness(1.08); }
     .nav-btn.ghost:hover{ border-color:var(--primary); }
     .topbar .back:hover{ text-decoration:underline; }
@@ -433,6 +446,7 @@
       hint:"55歳男性・体重62kg・開腹S状結腸切除術後1日目",
       vignette:"55歳男性。体重62kg。S状結腸癌に対し開腹S状結腸切除術を施行し、術後1日目。一般病棟で経過観察中。",
       data:"BP 118/70　HR 88　SpO2 98%(room air)　T 37.2℃　術後経過は概ね良好、飲水は開始前",
+      keys:[ {id:"volume",t:"維持輸液量を体重×25〜30mL/kg/日で見積もる(62kgで約1.5〜1.9L/日)"}, {id:"no421",t:"小児用の4-2-1ルールを、そのまま成人に使わない"}, {id:"ecf",t:"術後早期は低Na血症を避けるため、維持液ではなく細胞外液補充液を選ぶ"}, {id:"monitor",t:"尿量だけでなく、体重・血清Na/K・浮腫や肺の聴診所見でも再評価する"}, {id:"excess",t:"上乗せの輸液を漫然と続けず、体重が術前より2〜3kgを超えて増えたら輸液過剰を疑う"} ],
       questions:[
         {
           q:"この患者(体重62kg)の術後維持輸液量の目安を計算せよ。あわせて、その計算方法をそのまま成人に使ってよいか吟味せよ。",
@@ -496,6 +510,7 @@
       hint:"22歳女性・1型糖尿病・意識障害で救急搬送",
       vignette:"22歳女性。1型糖尿病の既往があり、数日前からの感冒様症状の後、嘔気・多尿・全身倦怠感が出現。当日朝からの反応低下で救急要請された。",
       data:"BP 92/58　HR 118　RR 28(深く早い呼吸)　SpO2 98%(RA)　T 37.0℃／血糖 612mg/dL　静脈血液ガス pH 7.08　HCO3- 8mEq/L　アニオンギャップ開大／血清K 5.6mEq/L　Na 128mEq/L(補正Na 約136mEq/L)　尿ケトン陽性",
+      keys:[ {id:"fluid",t:"等張晶質液の急速輸液から始め、心・腎機能をみて速度を調整する"}, {id:"potassium",t:"インスリンの前に血清Kを確認し、3.5mEq/L未満なら先にKを補充する"}, {id:"trigger",t:"感染症などの誘因を、輸液と並行して探す"}, {id:"goal",t:"血糖が下がったらブドウ糖を加えてインスリンを続け、ケトン体とpH・重炭酸で解消を判定する"}, {id:"icu",t:"意識障害を伴う重症DKAと判断し、早期にICU・上級医へ相談する"} ],
       questions:[
         {
           q:"初期輸液として何を、どの程度の速度で開始するか。あわせて、輸液・インスリン管理と並行して行うべきことは何か。",
@@ -560,6 +575,7 @@
       hint:"78歳男性・慢性心不全の既往・肺炎入院中の食思不振",
       vignette:"78歳男性。慢性心不全(左室駆出率30%程度)の既往があり内服治療中。市中肺炎で入院し抗菌薬治療中。発熱と食思不振のため経口摂取量が低下している。",
       data:"BP 128/76　HR 92　SpO2 93%(RA)　RR 22／体重は入院時から+3kg　両側下腿浮腫(+2)　頸静脈怒張あり　両側下肺野で水泡音　皮膚ツルゴール低下なし／BNP上昇　Cr軽度上昇　Na 133mEq/L",
+      keys:[ {id:"noreflex",t:"食思不振と発熱だけで脱水と決めつけず、反射的に輸液を始めない"}, {id:"assess",t:"体重の推移・頸静脈・浮腫・肺の聴診で体液量を評価する"}, {id:"overload",t:"本症例は体液量過剰と判断する"}, {id:"diuretic",t:"輸液より、利尿薬の調整・肺炎の治療・In-Outの管理を優先する"}, {id:"cr",t:"利尿薬治療中のCr上昇を脱水と即断せず、うっ血による心腎症候群も考える"} ],
       questions:[
         {
           q:"経口摂取不良のこの患者に、反射的に維持輸液を開始してよいか。まず何を目的に、何を評価すべきか。",
@@ -623,6 +639,7 @@
       hint:"68歳女性・発熱と血圧低下で救急搬送",
       vignette:"68歳女性。数日前からの排尿時痛・発熱があり、当日は反応が悪く血圧低下を家族が心配し救急搬送された。",
       data:"体重50kg　BP 78/44　HR 128　RR 26　SpO2 94%(O2 3L)　T 39.2℃／乳酸 4.8mmol/L　qSOFA陽性(意識変容・呼吸数・血圧のうち2項目以上該当)",
+      keys:[ {id:"fluid",t:"細胞外液補充液を、最初の3時間以内に30mL/kg(約1.5L)を目安に急速投与する"}, {id:"abx",t:"血液培養の後、1時間以内を目安に広域抗菌薬を始める"}, {id:"source",t:"尿路閉塞の有無を評価し、感染源のコントロールを進める"}, {id:"response",t:"MAP 65mmHg以上を目安に、尿量・乳酸値・CRTなどで反応をみる"}, {id:"pressor",t:"血圧が上がらなければ輸液に固執せず、ノルアドレナリンを検討してICU・上級医へ相談する"} ],
       questions:[
         {
           q:"初期輸液として何を、どの程度の量・速度で投与するか。輸液と並行して行うべき初期対応は何か。",
@@ -684,6 +701,7 @@
       hint:"45歳女性・数日続く嘔気と倦怠感",
       vignette:"45歳女性。数日前からの嘔気・食思不振と全身倦怠感が続き、徐々に反応が鈍くなってきたため受診した。発症の正確な時期ははっきりしない。",
       data:"BP 106/68　HR 78(臥位・立位で有意な変化なし)　やや傾眠傾向(呼びかけで容易に開眼し会話可能)／血清Na 116mEq/L　K 3.9mEq/L　血漿浸透圧低下／下腿浮腫なし、頸静脈怒張なし、皮膚ツルゴール正常",
+      keys:[ {id:"euvolemic",t:"浮腫も脱水の所見もないことから、体液量は正常と判断する"}, {id:"ddx",t:"SIADHと即断せず、甲状腺・副腎の機能低下や薬剤性などを鑑別する"}, {id:"chronic",t:"発症時期が不明なので、慢性として扱う"}, {id:"limit",t:"ODSを避けるため、補正は24時間で8mEq/L以内を目標にする"}, {id:"moderate",t:"傾眠を中等症の症状と捉え、3%高張食塩水の単回投与を含めて早期に上級医・専門科へ相談する"} ],
       questions:[
         {
           q:"この患者のvolume statusをどう評価するか。正常体液量性低Na血症の場合、鑑別すべき病態には何があるか。",
@@ -748,6 +766,7 @@
       hint:"38歳男性・2日前からの嘔吐・下痢",
       vignette:"38歳男性。会社員。2日前からの嘔気・嘔吐と水様下痢が続き、経口摂取がほとんどできていない状態で受診した。",
       data:"体重68kg(平常時70kg)　BP 106/68(臥位)→92/60(立位、めまい自覚あり)　HR 88(臥位)→114(立位)　口腔粘膜・腋窩の乾燥あり、皮膚ツルゴールやや低下　尿量は前日から明らかに減少し、尿は濃縮傾向／BUN 32mg/dL　Cr 1.3mg/dL(平常時Cr 0.9mg/dL)　Na 143mEq/L　K 3.2mEq/L　Cl 92mEq/L",
+      keys:[ {id:"assess",t:"起立性変化・粘膜の乾燥・体重減少・尿量低下など、複数の所見から脱水と判断する"}, {id:"route",t:"経口補水をまず考え、本症例は嘔吐で飲めないため点滴の適応とする"}, {id:"ecf",t:"維持液ではなく、細胞外液補充液を選ぶ"}, {id:"volume",t:"維持量に欠乏量(約2L)を加えて見積もり、再評価しながら段階的に補う"}, {id:"potassium",t:"低K血症を補正して再検する"} ],
       questions:[
         {
           q:"この患者の体液量評価と脱水の重症度をどう判断するか。個々の身体所見だけで判断してよいか。",
@@ -811,6 +830,7 @@
       hint:"82歳女性・施設入所中、経口摂取低下",
       vignette:"82歳女性。施設入所中で軽度の認知機能低下がある。数日前から感冒様症状と食欲低下があり経口摂取量が減っていたが、正確な期間ははっきりしない。本日、日中の反応が乏しいことに施設職員が気づき救急要請された。",
       data:"BP 102/64　HR 96　T 37.6℃　意識やや傾眠傾向、口腔粘膜乾燥・皮膚ツルゴール低下／体重48kg／Na 162mEq/L　K 4.0mEq/L　BUN 38mg/dL　Cr 1.0mg/dL　血漿浸透圧上昇／尿量は保たれているが尿浸透圧は高値",
+      keys:[ {id:"mechanism",t:"尿浸透圧が高いことから、自由水の摂取低下が主な機序と考える"}, {id:"deficit",t:"自由水欠乏量を、総体液量×(現在のNa÷目標のNa−1)で見積もる(約3.4L)"}, {id:"limit",t:"発症時期が不明なので、Naの低下は24時間で8〜10mEq/L以内にとどめる"}, {id:"fluid",t:"循環不全があれば細胞外液を先に入れ、保たれていれば5%ブドウ糖液で自由水を補う"}, {id:"consult",t:"Naを頻回に再検し、早期に上級医・専門科へ相談する"} ],
       questions:[
         {
           q:"この患者の高Na血症はどのような機序で生じていると考えられるか。鑑別すべき機序を整理せよ。",
@@ -935,53 +955,149 @@
   var STORE_KEY = "yueki_progress_v1";
   var DRAFT_KEY = "yueki_drafts_v1";
 
+  // 設問ごとの入力欄(下書きのキーと見出し)
+  function promptsOf(c){
+    return c.questions.map(function(q, i){ return {key:"q"+i, label:"Q"+(i+1)+". "+q.q}; });
+  }
   function loadProgress(){
     try{
       var p = JSON.parse(localStorage.getItem(STORE_KEY));
       return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
     }catch(e){ return {}; }
   }
-  // Read-merge-write, scoped to the single case that changed: writing a wholesale
-  // snapshot can clobber a concurrent tab's newer write to an unrelated case.
+  // Read-merge-write, scoped to the single case that changed: replaying the whole
+  // in-memory state.progress here (as the old signature did) would re-overwrite every
+  // other case with this tab's possibly-stale snapshot, clobbering a concurrent tab's
+  // newer write to an unrelated case.
   function saveProgress(caseId, status){
     try{
-      var current = loadProgress();
-      current[caseId] = status;
-      localStorage.setItem(STORE_KEY, JSON.stringify(current));
-      state.progress = current;
+      var stored = loadProgress();
+      stored[caseId] = status;
+      localStorage.setItem(STORE_KEY, JSON.stringify(stored));
+      state.progress = stored;
       return true;
     }catch(e){ return false; }
   }
   function loadDrafts(){
     try{
-      var d = JSON.parse(localStorage.getItem(DRAFT_KEY));
-      if(!d || typeof d !== "object" || Array.isArray(d)) return {};
-      // Drop any non-string leaf value (hand-edited localStorage, a stray number/object/
-      // boolean, data from a future format) rather than passing it through — escapeHtml()
-      // assumes a string and throws on anything else, which used to take the whole case
-      // view down with an uncaught exception the moment that case was opened. Also drop
-      // any entry keyed by a case id that no longer exists in CASES.
-      var clean = {};
-      CASES.forEach(function(c){
-        var entry = d[c.id];
+      var raw = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      if(!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+      var known = {}; CASES.forEach(function(c){ known[c.id] = promptsOf(c); });
+      var out = {};
+      Object.keys(raw).forEach(function(caseId){
+        if(!known[caseId]) return; // drop entries for unknown/removed case ids
+        var entry = raw[caseId];
         if(!entry || typeof entry !== "object" || Array.isArray(entry)) return;
-        var cleanEntry = {};
-        Object.keys(entry).forEach(function(k){
-          if(typeof entry[k] === "string") cleanEntry[k] = entry[k];
+        var clean = {};
+        known[caseId].forEach(function(p){
+          var k = p.key;
+          if(typeof entry[k] === "string") clean[k] = entry[k]; // only accept string values
         });
-        if(Object.keys(cleanEntry).length) clean[c.id] = cleanEntry;
+        out[caseId] = clean;
       });
-      return clean;
+      return out;
     }catch(e){ return {}; }
   }
-  function saveDrafts(caseId, fields){
+  function saveDrafts(d, dirtyIds){
     try{
-      var current = loadDrafts();
-      current[caseId] = fields;
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(current));
-      draftCache = current;
+      // Same read-merge-write concern as saveProgress, but scoped to only the case(s) this
+      // tab actually edited (dirtyIds) — an untouched case in `d` is just this tab's stale
+      // load-time snapshot and must not clobber a newer draft another tab wrote for it.
+      var stored = loadDrafts();
+      (dirtyIds || Object.keys(d)).forEach(function(k){
+        if(d[k]) stored[k] = d[k];
+      });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(stored));
       return true;
     }catch(e){ return false; }
+  }
+
+  // 解答済みの下書きは復習記録(REVIEW_KEY)へ移し、次に開いたとき白紙から解き直せるようにする。
+  function deleteDraft(caseId){
+    delete draftCache[caseId];
+    delete dirtyDrafts[caseId];
+    try{
+      var stored = loadDrafts();
+      delete stored[caseId];
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(stored));
+    }catch(e){}
+  }
+
+  /* ---------------- 復習の記録と間隔 ----------------
+     review[caseId] = {step, due, last, n, missed, ans}
+     step  : 次の復習が INTERVALS の何番目か。INTERVALS.length なら定着済み
+     due   : 次の復習日 "YYYY-MM-DD"(端末の日付)。定着済みは ""
+     missed: 直近に言えなかった要点の id / ans: 直近に書いた自分の答え */
+  var REVIEW_KEY = "yueki_review_v1";
+  var INTERVALS = [1, 7, 30];
+
+  function dayStr(offset){
+    var d = new Date();
+    d.setHours(12,0,0,0); // 夏時間の切り替えで日付がずれないよう正午を基準にする
+    d.setDate(d.getDate() + (offset||0));
+    var m = d.getMonth()+1, day = d.getDate();
+    return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+  }
+  function loadReview(){
+    var out = {};
+    try{
+      var raw = JSON.parse(localStorage.getItem(REVIEW_KEY));
+      if(!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+      CASES.forEach(function(c){
+        var e = raw[c.id];
+        if(!e || typeof e !== "object" || Array.isArray(e)) return;
+        var step = (typeof e.step === "number" && e.step >= 0 && e.step <= INTERVALS.length) ? Math.floor(e.step) : 0;
+        var due = /^\d{4}-\d{2}-\d{2}$/.test(e.due) ? e.due : dayStr(0);
+        var ans = {};
+        promptsOf(c).forEach(function(p){ if(e.ans && typeof e.ans[p.key] === "string") ans[p.key] = e.ans[p.key]; });
+        out[c.id] = {
+          step: step,
+          due: step >= INTERVALS.length ? "" : due,
+          last: typeof e.last === "string" ? e.last : "",
+          n: (typeof e.n === "number" && e.n > 0) ? Math.floor(e.n) : 1,
+          missed: Array.isArray(e.missed) ? e.missed.filter(function(x){ return typeof x === "string"; }) : [],
+          ans: ans
+        };
+      });
+    }catch(e){}
+    return out;
+  }
+  function saveReview(caseId, entry){
+    try{
+      var stored = loadReview();
+      stored[caseId] = entry;
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(stored));
+      state.review = stored;
+      return true;
+    }catch(e){ state.review[caseId] = entry; return false; }
+  }
+  // 要点をすべて言えたら次の間隔へ進む。抜けがあれば最初(翌日)に戻す。
+  // 予定日より前に解いて全部言えた場合は、間隔を保つため予定日を変えない。
+  function nextReview(prev, status, missed, ans){
+    var step, due;
+    if(status !== "good"){
+      step = 0; due = dayStr(INTERVALS[0]);
+    } else if(!prev){
+      step = 0; due = dayStr(INTERVALS[0]);
+    } else if(prev.step >= INTERVALS.length){
+      step = prev.step; due = "";
+    } else if(prev.due > dayStr(0)){
+      step = prev.step; due = prev.due;
+    } else {
+      step = prev.step + 1;
+      due = step >= INTERVALS.length ? "" : dayStr(INTERVALS[step]);
+    }
+    return {step:step, due:due, last:dayStr(0), n:(prev ? prev.n : 0)+1, missed:missed, ans:ans};
+  }
+  function gradeOf(said, total){
+    if(said === total) return "good";
+    return said*2 >= total ? "partial" : "poor";
+  }
+  function dueLabel(due){
+    if(due <= dayStr(0)) return "今日";
+    if(due === dayStr(1)) return "明日";
+    var a = due.split("-");
+    return Number(a[1])+"月"+Number(a[2])+"日";
   }
 
   (function validateCasesData(){
@@ -992,6 +1108,11 @@
       if(seenNums[c.num]) ok = false;
       seenNums[c.num] = true;
       if(c.num !== i+1) ok = false;
+      if(!Array.isArray(c.keys) || c.keys.length < 3 || c.keys.length > 5) ok = false;
+      else {
+        var seenKeys = Object.create(null);
+        c.keys.forEach(function(k){ if(!k.id || !k.t || seenKeys[k.id]) ok = false; seenKeys[k.id] = true; });
+      }
       if(!c.questions || c.questions.length === 0) ok = false;
       c.questions && c.questions.forEach(function(q){
         if(!q.answer || q.answer.length === 0) ok = false;
@@ -1010,7 +1131,7 @@
       }
     });
     if(!ok && typeof console !== "undefined" && console.warn){
-      console.warn("[yueki] CASES data integrity check failed: ids/nums are not unique/sequential, a case has no questions, a question has no answer, a case is missing summary points, or a reference is missing its title / has a malformed url.");
+      console.warn("[yueki] CASES data integrity check failed: ids/nums are not unique/sequential, a case has no questions, a question has no answer, a case is missing summary points or keys, or a reference is missing its title / has a malformed url.");
     }
   })();
 
@@ -1018,7 +1139,8 @@
     view:"home",          // home | case | principles
     caseId:null,
     reviewOnly:false,
-    progress: loadProgress()
+    progress: loadProgress(),
+    review: loadReview()
   };
 
   var lastSaveFailed = false;
@@ -1054,11 +1176,16 @@
     for(var i=0;i<CASES.length;i++){ if(safeStatus(state.progress[CASES[i].id]) !== "none") n++; }
     return n;
   }
+  // 今日が復習日(または過ぎた)の症例
   function reviewCases(){
-    return CASES.filter(function(c){
-      var s = state.progress[c.id];
-      return s === "partial" || s === "poor";
-    });
+    var today = dayStr(0);
+    return CASES.filter(function(c){ var e = state.review[c.id]; return e && e.due && e.due <= today; });
+  }
+  // 復習日がまだ先の症例(日付の近い順)
+  function upcomingCases(){
+    var today = dayStr(0);
+    return CASES.filter(function(c){ var e = state.review[c.id]; return e && e.due && e.due > today; })
+      .sort(function(a,b){ return state.review[a.id].due < state.review[b.id].due ? -1 : (state.review[a.id].due > state.review[b.id].due ? 1 : a.num-b.num); });
   }
 
   // これらのアプリはQRコードから開かれるため、ブラウザの「戻る」はアプリを離脱せず
@@ -1087,14 +1214,17 @@
     var done = completedCount();
     var total = CASES.length;
     var rev = reviewCases();
+    var upcoming = upcomingCases();
 
     var subLine;
-    if(done < total){
+    if(rev.length){
+      subLine = "今日の復習が "+rev.length+" 症例あります";
+    } else if(done < total){
       subLine = (total-done)+"症例が未挑戦";
-    } else if(rev.length){
-      subLine = "復習対象が "+rev.length+" 症例あります";
+    } else if(upcoming.length){
+      subLine = "次の復習は"+dueLabel(state.review[upcoming[0].id].due)+"です";
     } else {
-      subLine = "全症例クリアです";
+      subLine = "全症例が定着しました";
     }
 
     var html = "";
@@ -1106,7 +1236,7 @@
 
     html += '<div class="progress-card">';
     html += '  <div class="progress-text"><div class="num">'+done+' / '+total+' 症例 挑戦済み</div><div class="sub">'+subLine+'</div></div>';
-    if(rev.length){
+    if(rev.length || upcoming.length){
       html += '  <button class="review-pill-btn" data-action="toggle-review">復習</button>';
     }
     html += '</div>';
@@ -1114,11 +1244,15 @@
     html += '<button class="principles-cta" data-action="goto-principles"><span><span class="t">輸液を考える基本原則を見る</span><span class="s">目的の明確化→体液量評価→輸液の種類→量/速度→電解質の落とし穴→再評価</span></span><span class="arrow">›</span></button>';
 
     if(state.reviewOnly){
-      html += '<div class="section-head"><h2>復習対象の症例</h2><span class="count">'+rev.length+'件</span></div>';
+      html += '<div class="section-head"><span class="dot" style="background:var(--warn)"></span><h2>今日の復習</h2><span class="count">'+rev.length+'件</span></div>';
       if(rev.length===0){
-        html += '<div class="empty-review">復習対象の症例はありません。<br>「一覧」から症例一覧を確認できます。</div>';
+        html += '<div class="empty-review">今日の復習はありません。</div>';
       } else {
         html += '<div class="case-grid">'+rev.map(caseCardHtml).join("")+'</div>';
+      }
+      if(upcoming.length){
+        html += '<div class="section-head"><span class="dot" style="background:var(--primary)"></span><h2>これからの復習</h2><span class="count">'+upcoming.length+'件</span></div>';
+        html += '<div class="case-grid">'+upcoming.map(caseCardHtml).join("")+'</div>';
       }
     } else {
       html += '<div class="section-head"><h2>症例一覧</h2><span class="count">'+total+'症例</span></div>';
@@ -1134,14 +1268,43 @@
     return '<button class="case-card" data-action="open-case" data-id="'+c.id+'">'+
       '<span class="case-num">'+numStr+'</span>'+
       '<span class="case-body"><span class="hint">'+c.hint+'</span></span>'+
-      '<span class="status-chip '+status+'">'+statusLabel(status)+'</span>'+
+      '<span class="status-col"><span class="status-chip '+status+'">'+statusLabel(status)+'</span>'+dueNoteHtml(c)+'</span>'+
     '</button>';
   }
 
+  function dueNoteHtml(c){
+    var e = state.review[c.id];
+    if(!e) return "";
+    if(!e.due) return '<span class="due-note">定着</span>';
+    return '<span class="due-note'+(e.due <= dayStr(0) ? ' now' : '')+'">復習 '+dueLabel(e.due)+'</span>';
+  }
+
   /* ---------------- RENDER: CASE ---------------- */
-  var revealCache = {}; // caseId -> bool (revealed) — session-only
-  var draftCache = loadDrafts(); // caseId -> {q0,q1,...} — persisted, debounced
-  var pendingStatus = {}; // caseId -> chosen status this session
+  var revealCache = {};
+  var draftCache = loadDrafts();
+  var dirtyDrafts = {}; // caseId -> true for cases this tab has actually edited
+  // attempts[caseId] = 今回の挑戦 {base:記録前の復習データ, checks:{要点id:true}, recorded:bool}(画面を開いている間だけ保持)
+  var attempts = {};
+  function startAttempt(caseId){
+    revealCache[caseId] = false;
+    attempts[caseId] = {base: state.review[caseId] || null, checks:{}, recorded:false};
+    lastSaveFailed = false;
+    draftSaveFailed = false;
+  }
+  function attemptOf(caseId){
+    if(!attempts[caseId]) startAttempt(caseId);
+    return attempts[caseId];
+  }
+  // 復習機能より前から使っている人の記録を引き継ぐ。抜けのあった症例は今日、言えた症例は明日を復習日にする。
+  (function migrateOldProgress(){
+    CASES.forEach(function(c){
+      var st = safeStatus(state.progress[c.id]);
+      if(st === "none" || state.review[c.id]) return;
+      var entry = {step:0, due:dayStr(st === "good" ? 1 : 0), last:"", n:1, missed:[], ans:draftCache[c.id] || {}};
+      if(saveReview(c.id, entry)) deleteDraft(c.id);
+    });
+  })();
+  var draftSaveFailed = false;
 
   function renderCase(c){
     var html = "";
@@ -1150,7 +1313,8 @@
     html += '<div class="vignette">'+c.vignette+'<div class="vitals-line"><b>データ　</b>'+c.data+'</div></div>';
 
     var revealed = !!revealCache[c.id];
-    var drafts = draftCache[c.id] || {};
+    var at = attemptOf(c.id);
+    var drafts = (revealed && at.recorded && state.review[c.id]) ? state.review[c.id].ans : (draftCache[c.id] || {});
 
     // Each question's own answer card is rendered directly beneath that question's
     // textarea (not batched into a separate section at the bottom) — with 4 questions
@@ -1158,18 +1322,20 @@
     // question 3/4's answer could only be matched back to its question text by scrolling
     // all the way up past the other question blocks. Keeping question+answer as one
     // adjacent unit fixes that regardless of how far down the case the reader is.
-    html += '<div id="prompts">';
+    html += '<div id="prompts" tabindex="-1">';
     c.questions.forEach(function(qq, i){
       var key = "q"+i;
       var taId = "ta-"+c.id+"-"+i;
       html += '<div class="prompt-block">';
       html += '<label for="'+taId+'"><span class="n">Q'+(i+1)+'.</span>'+qq.q+'</label>';
-      // The textarea (and the reader's own written answer in it) is only shown before
-      // reveal — once the model answer is visible, redisplaying their own draft text
-      // underneath the question was just clutter, not something to compare against inline.
+      // 解答を開いた後も自分の答えを残し、すぐ下の模範解答と見比べて要点をチェックできるようにする
       if(!revealed){
         if(qq.hint){ html += '<div class="scope-hint">'+qq.hint+'</div>'; }
-        html += '<textarea id="'+taId+'" data-field="'+key+'" placeholder="自分の考えを書いてみましょう…">'+ (drafts[key] ? escapeHtml(drafts[key]) : "") +'</textarea>';
+      }
+      if(revealed && !(drafts[key] || "").trim()){
+        html += '<div class="own-empty">自分の答え: 未記入</div>';
+      } else {
+        html += '<textarea id="'+taId+'" data-field="'+key+'" placeholder="自分の考えを書いてみましょう…"'+(revealed?' readonly':'')+'>'+ (drafts[key] ? escapeHtml(drafts[key]) : "") +'</textarea>';
       }
       html += '</div>';
       if(revealed){
@@ -1178,12 +1344,13 @@
     });
     html += '</div>';
 
-    if(draftSaveFailed){
-      html += '<div class="save-warning">⚠ この端末には保存できませんでした。プライベートブラウズ中か、ストレージが無効になっている可能性があります。書いた内容はこの画面を離れると失われます。</div>';
-    }
+    html += '<div class="save-warning" id="draftSaveWarning"'+(draftSaveFailed?'':' hidden')+'>⚠ この端末には保存できませんでした。プライベートブラウズ中か、ストレージが無効になっている可能性があります。書いた内容はこの画面を離れると失われます。</div>';
 
     if(!revealed){
-      html += '<button class="reveal-btn" data-action="reveal">模範解答を見る</button>';
+      html += '<button class="reveal-btn" id="revealBtn" data-action="reveal">模範解答を見る</button>';
+      html += '<div class="blank-nudge" id="blankNudge" role="group" aria-labelledby="blankNudgeText" hidden><p id="blankNudgeText">まだ何も書かれていません。1行だけでも書いてから見ると、自分に何が抜けていたかに気づきやすくなります。</p><div class="row">'+
+        '<button class="nav-btn primary" data-action="nudge-write">1行だけ書いてみる</button>'+
+        '<button class="nav-btn ghost" data-action="reveal-blank">このまま解答を見る</button></div></div>';
     } else {
       html += renderAnswer(c);
     }
@@ -1196,26 +1363,63 @@
     html += summaryCard(c.summary);
     html += '</div>';
 
+    html += renderAssess(c);
+    return html;
+  }
+
+  function hasText(ans){
+    return Object.keys(ans || {}).some(function(k){ return ans[k].trim(); });
+  }
+  function keyResult(c){
+    var checks = attemptOf(c.id).checks;
+    var said = c.keys.filter(function(k){ return checks[k.id]; }).length;
+    return {said:said, status:gradeOf(said, c.keys.length)};
+  }
+  function keyResultText(c, res){
+    return res.said+" / "+c.keys.length+" 言えた・"+statusLabel(res.status);
+  }
+
+  function renderAssess(c){
+    var at = attemptOf(c.id);
+    var res = keyResult(c);
+    var html = "";
+    if(at.base && hasText(at.base.ans)){
+      html += '<details class="prev-answer"><summary>前回の自分の答えを見る</summary><dl>';
+      promptsOf(c).forEach(function(p){
+        var v = (at.base.ans[p.key] || "").trim();
+        if(v) html += '<dt>'+p.label+'</dt><dd>'+escapeHtml(v)+'</dd>';
+      });
+      html += '</dl></details>';
+    }
     html += '<div class="assess-block">';
-    html += '<div class="q">自分の答えと照らし合わせて、自己評価しましょう</div>';
-    var cur = pendingStatus[c.id] || state.progress[c.id] || "";
-    html += '<div class="assess-row">';
-    html += assessBtn("good","自力で言えた", cur);
-    html += assessBtn("partial","一部抜けた", cur);
-    html += assessBtn("poor","ほぼ言えなかった", cur);
+    html += '<h3 class="q" id="keyListTitle">外せない要点のうち、言えたものは?</h3>';
+    html += '<div class="q-sub">各設問に書いた自分の答えと見比べて、言えた要点にチェックしてください。</div>';
+    html += '<div class="key-list" role="group" aria-labelledby="keyListTitle">';
+    c.keys.forEach(function(k){
+      var missed = at.base && at.base.missed.indexOf(k.id) !== -1;
+      html += '<label class="key-item"><input type="checkbox" data-key="'+k.id+'"'+(at.checks[k.id]?' checked':'')+'><span>'+k.t+(missed?'<span class="missed-tag">前回抜けた</span>':'')+'</span></label>';
+    });
     html += '</div>';
-    if(cur && lastSaveFailed){
-      html += '<div class="save-warning">⚠ この端末には保存できませんでした。プライベートブラウズ中か、ストレージが無効になっている可能性があります。この記録はこの画面を離れると失われます。</div>';
+    html += '<div class="key-result '+res.status+'" id="keyResult" aria-live="polite">'+keyResultText(c, res)+'</div>';
+    html += '<button class="record-btn'+(at.recorded?' again':'')+'" data-action="record">'+(at.recorded?'チェックを直して記録し直す':'この結果で記録する')+'</button>';
+    if(at.recorded){
+      var e = state.review[c.id];
+      var msg = !e.due ? "1か月後の復習でもすべて言えました。この症例は定着です。" :
+        (res.status === "good" ? "記録しました。次の復習は"+dueLabel(e.due)+"です。" : "記録しました。抜けた要点は"+dueLabel(e.due)+"もう一度確認しましょう。");
+      html += '<div class="next-review" id="recordNote" tabindex="-1">'+msg+'</div>';
+      if(lastSaveFailed){
+        html += '<div class="save-warning">⚠ この端末には保存できませんでした。プライベートブラウズ中か、ストレージが無効になっている可能性があります。この記録はこの画面を離れると失われます。</div>';
+      }
     }
     html += '</div>';
 
-    if(cur){
+    if(at.recorded){
       html += '<div class="after-assess">';
       html += '<button class="nav-btn primary" data-action="next-case">次の症例へ</button>';
+      html += '<button class="nav-btn ghost" data-action="retry">もう一度解く(白紙から)</button>';
       html += '<button class="nav-btn ghost" data-action="goto-home">一覧に戻る</button>';
       html += '</div>';
     }
-
     return html;
   }
 
@@ -1250,10 +1454,6 @@
     }
     var link = ref.url ? ' <a href="'+ref.url+'" target="_blank" rel="noopener noreferrer">'+ref.url+'</a>' : "";
     return '<li>' + cite + link + '</li>';
-  }
-
-  function assessBtn(kind, label, cur){
-    return '<button class="assess-btn '+kind+(cur===kind?' active':'')+'" data-action="assess" data-kind="'+kind+'">'+label+'</button>';
   }
 
   /* ---------------- RENDER: PRINCIPLES ---------------- */
@@ -1348,12 +1548,24 @@
   }
 
   /* ---------------- EVENTS ---------------- */
-  function nextCaseAfter(current){
-    var pool = state.reviewOnly ? reviewCases() : CASES;
-    if(pool.length === 0){ pool = CASES; }
+  function nextInPool(pool, current){
     var idx = -1;
     for(var i=0;i<pool.length;i++){ if(pool[i].id===current.id){ idx = i; break; } }
     return idx === -1 ? pool[0] : pool[(idx+1) % pool.length];
+  }
+
+  function anyTyped(){
+    return Array.prototype.some.call(app.querySelectorAll("textarea[data-field]"), function(ta){ return ta.value.trim(); });
+  }
+  function showNudge(on){
+    var box = document.getElementById("blankNudge"), btn = document.getElementById("revealBtn");
+    if(!box || !btn) return;
+    box.hidden = !on;
+    btn.hidden = on;
+    if(on){
+      box.scrollIntoView({block:"nearest"});
+      box.querySelector("button").focus({preventScroll:true});
+    }
   }
 
   function bindEvents(){
@@ -1361,10 +1573,7 @@
       el.addEventListener("click", function(){
         var action = el.getAttribute("data-action");
         if(action==="open-case"){
-          revealCache[el.getAttribute("data-id")] = false;
-          delete pendingStatus[el.getAttribute("data-id")];
-          lastSaveFailed = false;
-          draftSaveFailed = false;
+          startAttempt(el.getAttribute("data-id"));
           go("case", el.getAttribute("data-id"));
         } else if(action==="goto-home"){
           go("home");
@@ -1376,66 +1585,104 @@
           render();
         } else if(action==="goto-principles"){
           go("principles");
-        } else if(action==="reveal"){
+        } else if(action==="nudge-write"){
+          showNudge(false);
+          var first = app.querySelector("textarea[data-field]");
+          if(first){ first.focus(); first.scrollIntoView({block:"center"}); }
+        } else if(action==="retry"){
+          startAttempt(state.caseId);
+          render();
+          window.scrollTo(0,0);
+        } else if(action==="reveal" || action==="reveal-blank"){
+          if(action==="reveal" && !anyTyped()){
+            showNudge(true);
+            return;
+          }
+          lastSaveFailed = false;
           collectDraft(state.caseId, true);
           revealCache[state.caseId] = true;
           render();
-          var firstAnswer = app.querySelector(".answer-card");
-          if(firstAnswer) firstAnswer.scrollIntoView({behavior:"smooth", block:"start"});
-        } else if(action==="assess"){
-          var kind = el.getAttribute("data-kind");
+          var wrap = document.getElementById("prompts");
+          if(wrap){
+            var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            wrap.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
+            wrap.focus({preventScroll:true});
+          }
+        } else if(action==="record"){
           var c0 = caseById(state.caseId);
           if(!c0) return;
-          pendingStatus[state.caseId] = kind;
-          lastSaveFailed = !saveProgress(state.caseId, kind);
+          var at = attemptOf(c0.id);
+          var res = keyResult(c0);
+          var missed = c0.keys.filter(function(k){ return !at.checks[k.id]; }).map(function(k){ return k.id; });
+          var ans = at.recorded ? state.review[c0.id].ans : (draftCache[c0.id] || {});
+          // 記録し直しても回数や間隔が二重に進まないよう、必ず記録前のデータから計算する
+          var savedReview = saveReview(c0.id, nextReview(at.base, res.status, missed, ans));
+          var savedProgress = saveProgress(c0.id, res.status);
+          if(!savedProgress) state.progress[c0.id] = res.status;
+          lastSaveFailed = !(savedReview && savedProgress);
+          at.recorded = true;
+          if(savedReview) deleteDraft(c0.id);
           render();
+          var note = document.getElementById("recordNote");
+          if(note){ note.focus({preventScroll:true}); note.scrollIntoView({block:"center"}); }
         } else if(action==="next-case"){
           var c = caseById(state.caseId);
           if(!c) return;
-          var next = nextCaseAfter(c);
-          revealCache[next.id] = false;
-          delete pendingStatus[next.id];
+          var pool = state.reviewOnly ? reviewCases() : CASES;
+          if(state.reviewOnly && pool.length === 0){
+            state.reviewOnly = false;
+            pool = CASES;
+          }
+          var next = nextInPool(pool, c);
+          startAttempt(next.id);
           go("case", next.id);
         }
       });
     });
 
+    app.querySelectorAll("input[data-key]").forEach(function(cb){
+      cb.addEventListener("change", function(){
+        var c = caseById(state.caseId);
+        if(!c) return;
+        attemptOf(c.id).checks[cb.getAttribute("data-key")] = cb.checked;
+        var res = keyResult(c), box = document.getElementById("keyResult");
+        if(box){ box.className = "key-result "+res.status; box.textContent = keyResultText(c, res); }
+      });
+    });
+
     app.querySelectorAll("textarea[data-field]").forEach(function(ta){
       ta.addEventListener("input", function(){
+        if(anyTyped()) showNudge(false);
         collectDraft(state.caseId, false);
       });
     });
   }
 
   var draftSaveTimer = null;
-  var draftSaveFailed = false;
-
+  function flushDraftSave(){
+    var ok = saveDrafts(draftCache, Object.keys(dirtyDrafts));
+    var warnEl = document.getElementById("draftSaveWarning");
+    if(warnEl){ warnEl.hidden = ok; }
+    if(draftSaveFailed !== !ok){ draftSaveFailed = !ok; }
+  }
   function collectDraft(caseId, flushNow){
     var d = {};
     app.querySelectorAll("textarea[data-field]").forEach(function(ta){
       d[ta.getAttribute("data-field")] = ta.value;
     });
     draftCache[caseId] = d;
+    dirtyDrafts[caseId] = true;
     if(draftSaveTimer){ clearTimeout(draftSaveTimer); draftSaveTimer = null; }
     if(flushNow){
-      draftSaveFailed = !saveDrafts(caseId, d);
+      flushDraftSave();
     } else {
-      draftSaveTimer = setTimeout(function(){ draftSaveFailed = !saveDrafts(caseId, d); }, 400);
+      draftSaveTimer = setTimeout(flushDraftSave, 400);
     }
   }
-  // Best-effort: flush only the case currently open, re-reading disk first (via saveDrafts'
-  // own read-merge-write) so a background tab's flush never touches a case it didn't edit —
-  // unlike replaying the whole in-memory draftCache, which could still carry a stale entry
-  // for a case this tab edited earlier in the session and clobber a newer edit another tab
-  // made to that same case since.
-  function flushCurrentDraft(){
-    if(state.view === "case" && state.caseId && draftCache[state.caseId]){
-      saveDrafts(state.caseId, draftCache[state.caseId]);
-    }
-  }
-  window.addEventListener("pagehide", flushCurrentDraft);
+  window.addEventListener("pagehide", function(){ saveDrafts(draftCache, Object.keys(dirtyDrafts)); });
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "hidden") flushCurrentDraft();
+    if(document.visibilityState === "hidden") saveDrafts(draftCache, Object.keys(dirtyDrafts));
+    else if(state.view === "home") render(); // 開いたまま日付が変わったとき「今日の復習」を更新する
   });
 
   // Exposed only for tests.html (loaded via iframe) to reach otherwise-private module
@@ -1445,7 +1692,11 @@
     safeStatus: safeStatus,
     caseById: caseById,
     reviewCases: reviewCases,
-    nextCaseAfter: nextCaseAfter,
+    nextInPool: nextInPool,
+    loadReview: loadReview,
+    nextReview: nextReview,
+    gradeOf: gradeOf,
+    dayStr: dayStr,
     loadProgress: loadProgress,
     saveProgress: saveProgress,
     loadDrafts: loadDrafts,

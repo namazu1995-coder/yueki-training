@@ -110,33 +110,54 @@
     assert("caseById(存在するid) が正しい症例を返す", hooks.caseById("dka") && hooks.caseById("dka").id === "dka");
     assert("caseById(存在しないid) は例外を投げずnullを返す", hooks.caseById("nonexistent-case-xyz") === null);
 
-    // --- reviewCases() with tampered/foreign localStorage-style progress ---
+    // --- reviewCases()/loadReview() with tampered/foreign localStorage-style review data ---
     var state = hooks.getState();
-    var originalProgress = state.progress;
-    state.progress = {
-      postop: "good",
-      dka: "partial",
-      hf: "poor",
-      sepsis: "not-a-real-status",   // simulates hand-edited localStorage
-      unknown_case_id_from_old_version: "poor" // stray key, e.g. from a removed case
-    };
-    var rev = hooks.reviewCases();
-    var revIds = rev.map(function(c){ return c.id; }).sort();
-    assert("reviewCases()は不正なstatus値を復習対象に含めない", revIds.indexOf("sepsis") === -1, "実際: " + JSON.stringify(revIds));
-    assert("reviewCases()は存在しない症例idで例外を投げない", true); // reaching here means no throw
-    assert("reviewCases()はpartial/poorのみ返す", revIds.length === 2 && revIds[0] === "dka" && revIds[1] === "hf", "実際: " + JSON.stringify(revIds));
-    state.progress = originalProgress;
+    var originalProgress = state.progress, originalReview = state.review;
+    var REVIEW_KEY = "yueki_review_v1", savedReviewRaw = localStorage.getItem(REVIEW_KEY);
+    try{
+      localStorage.setItem(REVIEW_KEY, JSON.stringify({
+        postop: {step:0, due:hooks.dayStr(1), n:1, missed:[], ans:{}},           // 明日 → まだ出さない
+        dka: {step:0, due:hooks.dayStr(0), n:1, missed:["potassium"], ans:{}},   // 今日
+        hf: {step:1, due:hooks.dayStr(-3), n:2, missed:[], ans:{}},              // 予定日を過ぎた
+        sepsis: "not-a-real-entry",                                                // simulates hand-edited localStorage
+        hyponatremia: {step:3, due:"", n:4, missed:[], ans:{}},                  // 定着済み
+        unknown_case_id_from_old_version: {step:0, due:hooks.dayStr(0)}            // stray key, e.g. from a removed case
+      }));
+      state.review = hooks.loadReview();
+      var revIds = hooks.reviewCases().map(function(c){ return c.id; }).sort();
+      assert("reviewCases()は不正な復習記録を対象に含めない", revIds.indexOf("sepsis") === -1, "実際: " + JSON.stringify(revIds));
+      assert("reviewCases()は存在しない症例idで例外を投げない", true); // reaching here means no throw
+      assert("reviewCases()は復習日が今日までの症例だけ返す", JSON.stringify(revIds) === JSON.stringify(["dka","hf"]), "実際: " + JSON.stringify(revIds));
+      localStorage.setItem(REVIEW_KEY, "{broken");
+      assert("loadReview()は壊れたJSONで空オブジェクトを返す", Object.keys(hooks.loadReview()).length === 0);
+    } finally {
+      state.review = originalReview;
+      if(savedReviewRaw === null) localStorage.removeItem(REVIEW_KEY); else localStorage.setItem(REVIEW_KEY, savedReviewRaw);
+    }
 
-    // --- nextCaseAfter() wraparound ---
+    // --- 要点の採点と再出題の間隔 ---
+    assert("各症例に要点が5つあり、idが重複しない", CASES.every(function(c){
+      var k = {}; c.keys.forEach(function(x){ if(x.id && x.t) k[x.id] = 1; });
+      return c.keys.length === 5 && Object.keys(k).length === 5;
+    }));
+    assert("gradeOf()は全部=good・半分以上=partial・未満=poor", hooks.gradeOf(5,5) === "good" && hooks.gradeOf(3,5) === "partial" && hooks.gradeOf(2,5) === "poor");
+    var today = hooks.dayStr(0), n1 = hooks.nextReview(null, "good", [], {});
+    assert("nextReview()は初回で全部言えたら翌日", n1.step === 0 && n1.due === hooks.dayStr(1), JSON.stringify(n1));
+    var n2 = hooks.nextReview({step:0, due:today, n:1}, "good", [], {}), n3 = hooks.nextReview({step:1, due:today, n:2}, "good", [], {}), n4 = hooks.nextReview({step:2, due:today, n:3}, "good", [], {});
+    assert("nextReview()は1週間後→1か月後→定着と進む", n2.due === hooks.dayStr(7) && n3.due === hooks.dayStr(30) && n4.step === 3 && n4.due === "", JSON.stringify([n2,n3,n4]));
+    assert("nextReview()は抜けがあれば翌日からやり直す", hooks.nextReview({step:2, due:today, n:3}, "partial", ["x"], {}).due === hooks.dayStr(1));
+    assert("nextReview()は予定日前に解いても間隔を進めない", hooks.nextReview({step:1, due:hooks.dayStr(4), n:2}, "good", [], {}).due === hooks.dayStr(4));
+
+    // --- nextInPool() wraparound ---
     state.reviewOnly = false;
     var seq = [];
     var cur = CASES[0];
     for(var i = 0; i < CASES.length; i++){
       seq.push(cur.id);
-      cur = hooks.nextCaseAfter(cur);
+      cur = hooks.nextInPool(CASES, cur);
     }
-    assert("nextCaseAfter()は全症例を1周してから最初に戻る", cur.id === CASES[0].id, "1周後: " + cur.id);
-    assert("nextCaseAfter()の巡回順はnum順と一致", JSON.stringify(seq) === JSON.stringify(CASES.map(function(c){return c.id;})), "実際: " + JSON.stringify(seq));
+    assert("nextInPool()は全症例を1周してから最初に戻る", cur.id === CASES[0].id, "1周後: " + cur.id);
+    assert("nextInPool()の巡回順はnum順と一致", JSON.stringify(seq) === JSON.stringify(CASES.map(function(c){return c.id;})), "実際: " + JSON.stringify(seq));
 
     // --- loadProgress()/loadDrafts() resilience against corrupted localStorage ---
     var STORE_KEY = "yueki_progress_v1", DRAFT_KEY = "yueki_drafts_v1";
@@ -205,7 +226,7 @@
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         dka: {q0:"別タブが書いた新しい下書き"}
       }));
-      hooks.saveDrafts("postop", {q0:"このタブでの新しい編集"});
+      hooks.saveDrafts({postop:{q0:"このタブでの新しい編集"}}, ["postop"]);
       var afterMerge = hooks.loadDrafts();
       assert("saveDrafts()は自タブが触っていない症例の下書きを消さない", afterMerge.dka && afterMerge.dka.q0 === "別タブが書いた新しい下書き", JSON.stringify(afterMerge));
       assert("saveDrafts()は指定した症例を保存する", afterMerge.postop && afterMerge.postop.q0 === "このタブでの新しい編集");
@@ -222,7 +243,7 @@
         hf: {q0:"別タブが後から書いたより新しい下書き"},
         postop: {q0:"このタブでの新しい編集"}
       }));
-      hooks.saveDrafts("postop", {q0:"このタブでの2回目の編集"});
+      hooks.saveDrafts({postop:{q0:"このタブでの2回目の編集"}}, ["postop"]);
       var afterStaleFlush = hooks.loadDrafts();
       assert("saveDrafts()は自タブの古いdraftCacheエントリで無関係な症例を上書きしない", afterStaleFlush.hf && afterStaleFlush.hf.q0 === "別タブが後から書いたより新しい下書き", JSON.stringify(afterStaleFlush.hf));
       assert("saveDrafts()は指定した症例だけ正しく更新する", afterStaleFlush.postop && afterStaleFlush.postop.q0 === "このタブでの2回目の編集");
